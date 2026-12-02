@@ -495,7 +495,10 @@ static int idprime_process_index(sc_card_t *card, idprime_private_data_t *priv, 
 				new_object.key_reference = 0x41 + cert_id;
 				break;
 			case SC_CARD_TYPE_IDPRIME_930:
-				new_object.key_reference = 0x11 + cert_id * 2;
+				/* Each container has two key slots: key exchange (kxcNN
+				 * certificates) at 0x10 + 2n and signature (kscNN) at 0x11 + 2n */
+				new_object.key_reference = (memcmp(&start[4], "kxc", 3) == 0 ? 0x10 : 0x11)
+					+ cert_id * 2;
 				break;
 			case SC_CARD_TYPE_IDPRIME_930_PLUS:
 				new_object.key_reference = 0x10 + cert_id * 2;
